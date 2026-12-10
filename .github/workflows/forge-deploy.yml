@@ -97,8 +97,19 @@ jobs:
       # libsecret on Linux. The GitHub-hosted runner does not ship it, so
       # without this the install fails at the gyp step with
       # "Package 'libsecret-1' ... not found".
+      # Some ubuntu-26.04 runner images (20261207.x) ship with only the
+      # packages.microsoft.com source, so apt cannot find the package. In
+      # that case add the Ubuntu archive for this release and try again.
       - name: Install system dependencies for Forge CLI
-        run: sudo apt-get update && sudo apt-get install -y libsecret-1-dev
+        run: |
+          sudo apt-get update
+          if ! apt-cache show libsecret-1-dev > /dev/null 2>&1; then
+            codename="$(. /etc/os-release && echo "$VERSION_CODENAME")"
+            printf 'Types: deb\nURIs: http://archive.ubuntu.com/ubuntu\nSuites: %s %s-updates %s-security\nComponents: main universe\nSigned-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg\n' \
+              "$codename" "$codename" "$codename" | sudo tee /etc/apt/sources.list.d/ubuntu-archive.sources
+            sudo apt-get update
+          fi
+          sudo apt-get install -y libsecret-1-dev
 
       - name: Install Forge CLI
         run: npm install -g @forge/cli@latest
