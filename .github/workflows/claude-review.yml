@@ -156,6 +156,9 @@ jobs:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
           include_fix_links: false
+          # The fix commit is pushed by claude[bot]; without this, the review of
+          # that push fails the action's human-actor check and shows red.
+          allowed_bots: claude
           settings: '{"includeCoAuthoredBy": false, "attribution": {"commit": "", "pr": ""}}'
           prompt: |
             REPO: ${{ github.repository }}
